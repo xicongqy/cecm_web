@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CECM问题详情报告 - 数据看板</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部标题栏 -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>CECM问题详情报告</h1>
+            </div>
+            <div class="user-info">
+                <span class="last-update">数据更新时间: <span id="update-time">2026-04-06 12:00</span></span>
+                <button class="btn-refresh" id="refresh-btn">
+                    <i class="fas fa-sync-alt"></i> 刷新数据
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <!-- 左侧导航 -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-filter"></i> 分类筛选</h3>
+                    <ul class="filter-list">
+                        <li class="active" data-filter="all">全部问题 (43)</li>
+                        <li data-filter="专业:建筑">建筑专业</li>
+                        <li data-filter="专业:电气">电气专业</li>
+                        <li data-filter="专业:热力">热力专业</li>
+                        <li data-filter="专业:火电建筑">火电建筑专业</li>
+                        <li data-filter="项目类型:电力建设">电力建设</li>
+                    </ul>
+                </div>
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-calendar-alt"></i> 时间范围</h3>
+                    <div class="date-filter">
+                        <div class="date-input">
+                            <label for="start-date">开始日期</label>
+                            <input type="date" id="start-date" value="2026-01-01">
+                        </div>
+                        <div class="date-input">
+                            <label for="end-date">结束日期</label>
+                            <input type="date" id="end-date" value="2026-04-06">
+                        </div>
+                        <button class="btn-apply" id="apply-date">应用筛选</button>
+                    </div>
+                </div>
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-download"></i> 数据导出</h3>
+                    <div class="export-options">
+                        <button class="export-btn" data-format="csv">
+                            <i class="fas fa-file-csv"></i> 导出CSV
+                        </button>
+                        <button class="export-btn" data-format="excel">
+                            <i class="fas fa-file-excel"></i> 导出Excel
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 主内容区域 -->
+            <main class="main-content">
+                <!-- 搜索和操作栏 -->
+                <section class="action-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="搜索问题编号、标题或描述...">
+                        <button class="btn-clear" id="clear-search">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-action" id="add-problem">
+                            <i class="fas fa-plus"></i> 新增问题
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 数据表格 -->
+                <section class="data-table-section">
+                    <div class="table-header">
+                        <h3><i class="fas fa-table"></i> 问题详情列表</h3>
+                        <div class="table-info">
+                            <span>显示 <span id="display-count">10</span> 条，共 <span id="total-display">43</span> 条</span>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th width="10%">问题编号</th>
+                                    <th width="20%">标题</th>
+                                    <th width="25%">问题描述</th>
+                                    <th width="25%">专家回答</th>
+                                    <th width="10%">发布日期</th>
+                                    <th width="10%">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- 数据将通过JavaScript动态填充 -->
+                                <tr class="placeholder-row">
+                                    <td colspan="6">
+                                        <div class="loading-placeholder">
+                                            <i class="fas fa-spinner fa-spin"></i>
+                                            <span>正在加载数据...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 分页控件 -->
+                <section class="pagination-section">
+                    <div class="pagination-info">
+                        <span>每页显示:</span>
+                        <select id="page-size">
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span>条记录</span>
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="pagination-btn" id="first-page" disabled>
+                            <i class="fas fa-angle-double-left"></i>
+                        </button>
+                        <button class="pagination-btn" id="prev-page" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="page-numbers">
+                            <span id="current-page">1</span> / <span id="total-pages">3</span>
+                        </span>
+                        <button class="pagination-btn" id="next-page">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button class="pagination-btn" id="last-page">
+                            <i class="fas fa-angle-double-right"></i>
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>CECM问题详情报告数据看板 &copy; 2026 | 数据来源: data.json | 最后更新: 2026-04-06</p>
+        </footer>
+    </div>
+
+    <!-- 详情模态框 -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">问题详情</h3>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <div class="detail-field">
+                    <label>问题编号:</label>
+                    <span id="detail-id">DLJS26030081</span>
+                </div>
+                <div class="detail-field">
+                    <label>标题:</label>
+                    <span id="detail-title">关于电力概算定额其他钢筋混凝土结构钢筋混凝土框架是否包含连接框架柱的托柱梁（TZL），及-0.05Ｍ未设置板的非框架梁</span>
+                </div>
+                <div class="detail-field">
+                    <label>问题描述:</label>
+                    <div class="detail-text" id="detail-description">
+                        电力概算定额2018GT７－９子目中其他钢筋混凝土框架是否包含如下图１、２做法连接框架柱的托柱梁（TZL）？是否包含-0.05Ｍ未设置板的非框架梁如下图３？两个问题请专家解答
+                    </div>
+                </div>
+                <div class="detail-field">
+                    <label>专家回答:</label>
+                    <div class="detail-text" id="detail-answer">
+                        在电力行业建筑工程概算定额中，框架梁是指与框架柱、排架柱整体浇制的纵向与横向结构梁，包括框架梁、连系梁、板式梁等。在有梁板（肋形梁板、井字梁板、）结构中，与框架柱连接的主梁（梁断面大于次梁断面）可以按照框架梁计算工程量；在无板结构中，梁单独计算工程量，执行相应定额。
+                    </div>
+                </div>
+                <div class="detail-field">
+                    <label>发布日期:</label>
+                    <span id="detail-date">2026/3/23</span>
+                </div>
+                <div class="detail-field">
+                    <label>专业:</label>
+                    <span id="detail-major">建筑</span>
+                </div>
+                <div class="detail-field">
+                    <label>项目类型:</label>
+                    <span id="detail-type">电力建设</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-action" id="close-detail">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增问题模态框 -->
+    <div class="modal" id="add-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增问题</h3>
+                <button class="modal-close cancel-add" id="cancel-add-icon">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-form">
+                    <div class="detail-field">
+                        <label for="new-id">问题编号:</label>
+                        <input type="text" id="new-id" placeholder="请输入问题编号">
+                    </div>
+                    <div class="detail-field">
+                        <label for="new-title">标题:</label>
+                        <input type="text" id="new-title" placeholder="请输入标题">
+                    </div>
+                    <div class="detail-field">
+                        <label for="new-description">问题描述:</label>
+                        <textarea id="new-description" rows="4" placeholder="请输入问题描述"></textarea>
+                    </div>
+                    <div class="detail-field">
+                        <label for="new-answer">专家回答:</label>
+                        <textarea id="new-answer" rows="4" placeholder="请输入专家回答"></textarea>
+                    </div>
+                    <div class="detail-field">
+                        <label for="new-date">发布日期:</label>
+                        <input type="date" id="new-date">
+                    </div>
+                    <div class="detail-field">
+                        <label for="new-major">专业:</label>
+                        <input type="text" id="new-major" placeholder="例如：建筑">
+                    </div>
+                    <div class="detail-field">
+                        <label for="new-type">项目类型:</label>
+                        <input type="text" id="new-type" placeholder="例如：电力建设">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-action" id="save-problem">保存</button>
+                <button class="btn-action secondary" id="cancel-add">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript文件引用 -->
+    <script src="app.js" defer></script>
+</body>
+</html>
